@@ -20,6 +20,12 @@ def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 
 
+def window_path(work, path, part, views):
+    """Keep test previews separate from full predictions for the same weights."""
+    prefix = f"test_v{views}" if part == "test" else part
+    return f"{work}/out/{prefix}_{os.path.basename(path)[:-3]}.npz"
+
+
 class Setup:
     def __init__(self, data, work, device="cuda"):
         """device: cuda, cpu (prediction only) or None (no networks needed)."""
@@ -58,10 +64,10 @@ class Setup:
 
     def read(self, path, model, kind, trees, as_src=None, part="cv", views=4):
         """Outputs of one network for a list of trees, kept in out/."""
-        from .train import predict_windows
-
-        f = f"{self.work}/out/{part}_{os.path.basename(path)[:-3]}.npz"
+        f = window_path(self.work, path, part, views)
         if not os.path.exists(f):
+            from .train import predict_windows
+
             r = {t: predict_windows(self.store, model, self.store.index[t], kind, tta=views, as_src=as_src).astype(np.float32) for t in trees}
             np.savez(f + ".tmp.npz", **r)
             os.replace(f + ".tmp.npz", f)

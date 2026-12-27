@@ -73,6 +73,12 @@ Run step 1 with a fresh work directory, then run `unzip forwood_models.zip` here
 This creates `work/nets/`, `work/shift_a.json`, `work/shift_b.json` and `work/stems.pkl`.
 Skip step 2 and run step 3. Step 3 also runs without a GPU (`--device cpu`, several hours).
 
+For a faster preview, use `--views 1` in step 3. The submission uses the default four
+views. These readings have separate cache names, so switching back to four views
+recomputes any missing full predictions. Older test caches without a view count
+are ignored. Use a fresh work directory if changing the data, weights or training
+settings. Run `python -m unittest test_prediction_cache` for a CPU cache check.
+
 The networks, seeds and settings are listed in `forwood/recipe.py`. A new training run does not
 give exactly the same networks: some GPU operations are not deterministic, and the submitted
 networks of stage b were trained before two small corrections of this code (the centre line of

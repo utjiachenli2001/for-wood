@@ -9,7 +9,7 @@ import glob
 import os
 import pickle
 
-from forwood.pipeline import Setup, average, load_shifts, log, shift_prior
+from forwood.pipeline import Setup, average, load_shifts, log, shift_prior, window_path
 from forwood.scoring import source_of
 from forwood.stems import predict_stem
 from forwood.submission import check_submission, write_submission
@@ -25,7 +25,9 @@ if __name__ == "__main__":
     a.add_argument("--views", type=int, default=4, help="rotated and mirrored readings per network")
     a = a.parse_args()
     files = sorted(f for s in a.stages for f in glob.glob(f"{a.work}/nets/{s}_*.pt"))
-    done = all(os.path.exists(f"{a.work}/out/test_{os.path.basename(f)[:-3]}.npz") for f in files)
+    if not files:
+        raise SystemExit(f"No matching networks in {a.work}/nets. Train or unpack the released weights first.")
+    done = all(os.path.exists(window_path(a.work, f, "test", a.views)) for f in files)
     S = Setup(a.data, a.work, None if done else a.device)
     out, tls = [], [t for t in S.test if source_of(t) != "NO"]
     for f in files:
